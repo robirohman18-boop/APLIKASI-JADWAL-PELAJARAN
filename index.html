@@ -24,11 +24,11 @@ td textarea{width:100%;height:100%;min-height:120px;border:0;background:transpar
 <header><h1>📅 Aplikasi Jadwal Pelajaran</h1><small id="sub"></small></header>
 <nav id="nav"></nav><main id="app"></main><div id="pr"></div>
 <script>
-const HR=['Senin','Selasa','Rabu','Kamis',"Jum'at",'Sabtu'],KEY='jadwal_pelajaran_v1',COL=['#fecaca','#fed7aa','#fde68a','#d9f99d','#a7f3d0','#a5f3fc','#bfdbfe','#c7d2fe','#e9d5ff','#fbcfe8','#e2e8f0'];
+const HR=['Senin','Selasa','Rabu','Kamis',"Jum'at",'Sabtu'],KEY='jadwal_pelajaran_v1',COL=['#fecaca','#fed7aa','#fde68a','#d9f99d','#a7f3d0','#a5f3fc','#bfdbfe','#c7d2fe','#e9d5ff','#fbcfe8','#e2e8f0','#bbf7d0','#fef08a','#99f6e4'];
 const p=s=>{let[a,b]=s.split(/[.:]/);return +a*60+(+b||0)},f=m=>String(m/60|0).padStart(2,'0')+'.'+String(m%60).padStart(2,'0'),$=id=>document.getElementById(id);
 const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function seed(){
- const N=['Upacara','Pembiasaan','P. Pancasila','PJOK','Matematika','PAI dan BP','Seni Rupa','B. Indonesia','B. Sunda','B. Inggris'];
+ const N=['Upacara','Pembiasaan','P. Pancasila','PJOK','Matematika','PAI dan BP','Seni Rupa','B. Indonesia','B. Sunda','B. Inggris','IPAS','Koding','PLH'];
  const mapel=N.map((n,i)=>({id:'m'+i,n,g:'',c:COL[i]})),id=n=>(mapel.find(m=>m.n==n)||{id:''}).id;
  const mk=rows=>{const jd=HR.map((_,d)=>Array.from({length:12},(_,i)=>rows[i]?id(rows[i][d]||''):''));return jd};
  const base={fase:'Fase A',hari:6,bd:15,ket:'Pramuka dilaksanakan pada hari Sabtu jam 10.00 -11.10'};
@@ -40,9 +40,9 @@ function seed(){
 }
 let S,V='jadwal',K=0,HI=Math.min((new Date().getDay()+6)%7,5);
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.kelas)S=seed();
-function addMapel(){if(S.mig2)return;[['IPAS','#d1d5db'],['Koding','#bae6fd'],['PLH','#fef08a']].forEach(([n,c],i)=>{if(S.mapel.some(m=>m.n.trim().toLowerCase()==n.toLowerCase()))return;let id='m'+(10+i);if(S.mapel.some(m=>m.id==id))id='m'+Date.now()+i;S.mapel.push({id,n,g:'',c})});S.mig2=1;save()}
-addMapel();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+[['IPAS','#bbf7d0'],['Koding','#fef08a'],['PLH','#99f6e4']].forEach(([n,c])=>{if(!S.mapel.some(m=>m.n==n))S.mapel.push({id:'m'+n.toLowerCase(),n,g:'',c})});save0();
+function save0(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const save=save0;
 const M=id=>S.mapel.find(m=>m.id==id);
 function slots(k){let t=p(k.start),o=[];for(let i=1;i<=k.L;i++){const d=(k.dd&&k.dd[i-1])||k.dur;o.push({i:i-1,n:i,s:t,e:t+d});t+=d;if(i==k.ba){o.push({b:1,s:t,e:t+k.bd});t+=k.bd}}return o}
 const ft=m=>f(m).replace('.',':');
@@ -99,7 +99,7 @@ function vD(){const c=S.cfg,F=(k,l,t='text')=>`<label>${l}<input type="${t}" val
  <div class="card"><b>Cetak & Cadangan</b><p><button class="b p" onclick="prt(S.kelas.map((_,i)=>i))">🖨 Cetak semua kelas</button> <button class="b" onclick="exp()">⬇ Unduh cadangan (JSON)</button> <label class="b">⬆ Pulihkan cadangan<input type="file" accept=".json" hidden onchange="imp(this)"></label> <button class="b d" onclick="if(confirm('Kembalikan ke data contoh? Semua perubahan hilang.')){S=seed();save();K=0;render()}">Reset ke data contoh</button></p>
  <small>Data tersimpan otomatis di browser ini (localStorage). Unduh cadangan secara berkala.</small></div>`}
 function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='jadwal-pelajaran.json';a.click()}
-function imp(el){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.kelas||!d.mapel)throw 0;S=d;addMapel();K=0;render()}catch(e){alert('Berkas tidak valid')}};r.readAsText(el.files[0])}
+function imp(el){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.kelas||!d.mapel)throw 0;S=d;save();K=0;render()}catch(e){alert('Berkas tidak valid')}};r.readAsText(el.files[0])}
 function prt(ids){const c=S.cfg,tg=c.tgl?new Date(c.tgl).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
  $('pr').innerHTML=ids.map(i=>{const k=S.kelas[i];return`<div class="sh"><h3>JADWAL PELAJARAN KURIKULUM OPERASIONAL SATUAN PENDIDIKAN</h3><h2>${h(c.sekolah)}</h2><h3>TAHUN PELAJARAN ${h(c.tahun)}</h3>
  <p><b>Kelas: ${h(k.nama)}</b> • ${h(k.fase)} • Shift ${h(k.shift)} • Guru Kelas: ${h(k.wali||'-')}</p><table><tr><th>Jam ke</th><th>Waktu</th>${HR.slice(0,k.hari).map(x=>`<th>${x}</th>`).join('')}<th style="width:12%">KET</th></tr>`+
