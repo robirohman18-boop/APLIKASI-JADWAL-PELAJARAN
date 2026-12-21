@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aplikasi Jadwal Pelajaran Sekolah</title>
+<style>
+:root{--p:#0f766e;--p2:#ccfbf1;--bg:#f1f5f9;--l:#cbd5e1;--t:#0f172a}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 "Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{background:var(--p);color:#fff;padding:12px 18px}header h1{margin:0;font-size:18px}header small{opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 18px;background:#fff;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:5}
+nav button,.b{border:1px solid var(--l);background:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on,.b.p{background:var(--p);color:#fff;border-color:var(--p)}.b.d{color:#b91c1c}
+main{padding:16px 18px;max-width:1200px;margin:auto}.card{background:#fff;border:1px solid var(--l);border-radius:12px;padding:14px;margin-bottom:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select{font:inherit;padding:6px 8px;border:1px solid var(--l);border-radius:6px;background:#fff;max-width:100%}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--l);padding:5px 6px;text-align:center}th{background:var(--p2)}
+td select{width:100%;border:0;background:transparent;font-size:13px;text-align:center}
+.brk td{background:#fef3c7;font-weight:600;letter-spacing:2px}.w{overflow-x:auto}.cf{outline:2px solid #dc2626;outline-offset:-2px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.g label{display:flex;flex-direction:column;font-size:12px;color:#475569;gap:2px}
+.now{background:#bbf7d0!important;font-weight:700}.chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px}
+.warn{background:#fee2e2;border:1px solid #fca5a5;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+#pr{display:none}.sh{page-break-after:always;font-family:"Times New Roman",serif;color:#000}.sh h2,.sh h3{text-align:center;margin:2px}
+.sh table th,.sh table td{border:1px solid #000;padding:5px}.sg{display:flex;justify-content:space-around;margin-top:24px;text-align:center}
+@media print{@page{size:A4 landscape;margin:12mm}body>*:not(#pr){display:none}#pr{display:block}.sh:last-child{page-break-after:auto}}
+</style></head><body>
+<header><h1>📅 Aplikasi Jadwal Pelajaran</h1><small id="sub"></small></header>
+<nav id="nav"></nav><main id="app"></main><div id="pr"></div>
+<script>
+const HR=['Senin','Selasa','Rabu','Kamis',"Jum'at",'Sabtu'],KEY='jadwal_pelajaran_v1',COL=['#fecaca','#fed7aa','#fde68a','#d9f99d','#a7f3d0','#a5f3fc','#bfdbfe','#c7d2fe','#e9d5ff','#fbcfe8','#e2e8f0'];
+const p=s=>{let[a,b]=s.split(/[.:]/);return +a*60+(+b||0)},f=m=>String(m/60|0).padStart(2,'0')+'.'+String(m%60).padStart(2,'0'),$=id=>document.getElementById(id);
+const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function seed(){
+ const N=['Upacara','Pembiasaan','P. Pancasila','PJOK','Matematika','PAI dan BP','Seni Rupa','B. Indonesia','B. Sunda','B. Inggris'];
+ const mapel=N.map((n,i)=>({id:'m'+i,n,g:'',c:COL[i]})),id=n=>(mapel.find(m=>m.n==n)||{id:''}).id;
+ const mk=rows=>{const jd=HR.map((_,d)=>Array.from({length:12},(_,i)=>rows[i]?id(rows[i][d]||''):''));return jd};
+ const base={fase:'Fase A',hari:6,bd:15};
+ return{v:1,cfg:{sekolah:'SDN CIBUNTU 01',tahun:'2026/2027',kota:'Cibitung',tgl:'2026-07-15',ks:'HJ. MAMAS SUHERTI, S.Pd., M.Pd',nks:'19701024 199103 2 003'},mapel,kelas:[
+ {...base,id:'k1',nama:'I B',wali:'LENY WAFIYATUL ISNIYAH',ttd:'SITI MAESAROH, S.Pd',nttd:'19830705 200801 2 002',shift:'Pagi',start:'06:30',dur:25,L:6,ba:3,
+  jd:mk([['Upacara','Pembiasaan','','','Pembiasaan','Pembiasaan'],['P. Pancasila','PJOK','Matematika','PAI dan BP','P. Pancasila','Seni Rupa'],['P. Pancasila','PJOK','Matematika','PAI dan BP','P. Pancasila','Seni Rupa'],['B. Indonesia','B. Indonesia','B. Sunda','Matematika','B. Indonesia','B. Inggris'],['B. Indonesia','B. Indonesia','B. Sunda','Matematika','B. Indonesia','B. Inggris'],['B. Indonesia','B. Indonesia']])},
+ {...base,id:'k2',nama:'I D',wali:'',ttd:'SITI MAESAROH, S.Pd',nttd:'19830705 200801 2 002',shift:'Siang',start:'10:30',dur:35,L:5,ba:0,
+  jd:mk([['P. Pancasila','PJOK','Matematika','P. Pancasila','B. Indonesia','B. Inggris'],['P. Pancasila','PJOK','Matematika','P. Pancasila','B. Indonesia','B. Inggris'],['PAI dan BP','PJOK','Matematika','Matematika','B. Indonesia','Seni Rupa'],['PAI dan BP','B. Indonesia','B. Indonesia','B. Sunda','Seni Rupa','Seni Rupa'],['PAI dan BP','B. Indonesia','B. Indonesia','B. Sunda']])}]};
+}
+let S,V='jadwal',K=0,HI=Math.min((new Date().getDay()+6)%7,5);
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.kelas)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const M=id=>S.mapel.find(m=>m.id==id);
+function slots(k){let t=p(k.start),o=[];for(let i=1;i<=k.L;i++){o.push({i:i-1,n:i,s:t,e:t+k.dur});t+=k.dur;if(i==k.ba){o.push({b:1,s:t,e:t+k.bd});t+=k.bd}}return o}
+function conflicts(){const E=[],C={};S.kelas.forEach(k=>slots(k).forEach(s=>{if(s.b)return;for(let d=0;d<k.hari;d++){const m=M(k.jd[d][s.i]);if(m&&m.g)E.push({k,d,i:s.i,g:m.g.trim().toLowerCase(),s:s.s,e:s.e,m})}}));
+ const L=[];for(let a=0;a<E.length;a++)for(let b=a+1;b<E.length;b++){const x=E[a],y=E[b];if(x.k!=y.k&&x.d==y.d&&x.g==y.g&&x.s<y.e&&y.s<x.e){C[x.k.id+x.d+x.i]=C[y.k.id+y.d+y.i]=1;L.push(`${x.m.g} mengajar ${x.m.n} di kelas ${x.k.nama} dan ${y.m.n} di kelas ${y.k.nama} bersamaan, hari ${HR[x.d]}`)}}return{C,L}}
+function u(el,path,re){let v=el.type=='number'?+el.value:el.value,a=path.split('.'),o=S;a.slice(0,-1).forEach(x=>o=o[x]);o[a.at(-1)]=v;save();if(re)render()}
+function render(){
+ $('sub').textContent=`${S.cfg.sekolah} • Tahun Pelajaran ${S.cfg.tahun}`;
+ $('nav').innerHTML=[['jadwal','Jadwal Kelas'],['hari','Jadwal Hari Ini'],['mapel','Mata Pelajaran & Guru'],['kelas','Kelas & Waktu'],['data','Data & Cetak']].map(([k,t])=>`<button class="${V==k?'on':''}" onclick="V='${k}';render()">${t}</button>`).join('');
+ $('app').innerHTML=({jadwal:vJ,hari:vH,mapel:vM,kelas:vK,data:vD})[V]();
+}
+const ksel=()=>`<select onchange="K=+this.value;render()">${S.kelas.map((k,i)=>`<option value="${i}" ${i==K?'selected':''}>Kelas ${h(k.nama)} (${k.shift})</option>`).join('')}</select>`;
+function vJ(){
+ if(!S.kelas.length)return'<div class="card">Belum ada kelas. Tambahkan di menu Kelas & Waktu.</div>';
+ K=Math.min(K,S.kelas.length-1);const k=S.kelas[K],sl=slots(k),{C,L}=conflicts(),cnt={};
+ let r=sl.map(s=>{if(s.b)return`<tr class="brk"><td></td><td>${f(s.s)} - ${f(s.e)}</td><td colspan="${k.hari}">ISTIRAHAT</td></tr>`;
+  return`<tr><td><b>${s.n}</b></td><td>${f(s.s)} - ${f(s.e)}</td>`+HR.slice(0,k.hari).map((_,d)=>{const v=k.jd[d][s.i],m=M(v);if(m)cnt[m.id]=(cnt[m.id]||0)+1;
+  return`<td style="background:${m?m.c:''}" class="${C[k.id+d+s.i]?'cf':''}"><select onchange="u(this,'kelas.${K}.jd.${d}.${s.i}',1)"><option value=""></option>${S.mapel.map(x=>`<option value="${x.id}" ${x.id==v?'selected':''}>${h(x.n)}</option>`).join('')}</select></td>`}).join('')+'</tr>'}).join('');
+ const rk=S.mapel.filter(m=>cnt[m.id]).map(m=>`<span class="chip" style="background:${m.c}">${h(m.n)}: ${cnt[m.id]} JP (${cnt[m.id]*k.dur} mnt)</span>`).join(' ');
+ return`<div class="bar">${ksel()}<button class="b p" onclick="prt([${K}])">🖨 Cetak kelas ini</button><span>Wali: <b>${h(k.wali||'-')}</b> • ${k.fase}</span></div>
+ ${L.length?`<div class="warn"><b>⚠ Bentrok guru mapel:</b><br>${L.map(h).join('<br>')}</div>`:''}
+ <div class="card w"><table><tr><th>Jam ke</th><th>Waktu</th>${HR.slice(0,k.hari).map(x=>`<th>${x}</th>`).join('')}</tr>${r}</table></div>
+ <div class="card"><b>Rekap jam pelajaran per minggu</b><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${rk||'-'}</div></div>`}
+function vH(){
+ const now=new Date(),nm=now.getHours()*60+now.getMinutes(),td=(now.getDay()+6)%7,tdOK=now.getDay()!=0;
+ return`<div class="bar"><b>Hari:</b><select onchange="HI=+this.value;render()">${HR.map((x,i)=>`<option value="${i}" ${i==HI?'selected':''}>${x}${i==td&&tdOK?' (hari ini)':''}</option>`).join('')}</select><span>Sekarang pukul ${f(nm)}</span></div>`+
+ `<div class="g" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">`+S.kelas.map(k=>{if(HI>=k.hari)return`<div class="card"><b>Kelas ${h(k.nama)}</b><br>Libur</div>`;
+  return`<div class="card"><b>Kelas ${h(k.nama)}</b> <small>(${k.shift})</small><table style="margin-top:8px">`+slots(k).map(s=>{const on=HI==td&&tdOK&&nm>=s.s&&nm<s.e,m=s.b?null:M(k.jd[HI][s.i]);
+  return`<tr class="${on?'now':''}"><td>${f(s.s)}-${f(s.e)}</td><td style="background:${s.b?'#fef3c7':m?m.c:''}">${s.b?'Istirahat':m?h(m.n):'-'}${m&&m.g?`<br><small>${h(m.g)}</small>`:''}</td></tr>`}).join('')+'</table></div>'}).join('')+'</div>'}
+function vM(){return`<div class="card w"><table><tr><th>Mata Pelajaran</th><th>Guru Pengampu (isi untuk cek bentrok)</th><th>Warna</th><th></th></tr>`+
+ S.mapel.map((m,i)=>`<tr><td><input value="${h(m.n)}" onchange="u(this,'mapel.${i}.n')"></td><td><input value="${h(m.g)}" placeholder="Nama guru" onchange="u(this,'mapel.${i}.g')"></td><td><input type="color" value="${m.c}" onchange="u(this,'mapel.${i}.c')"></td><td><button class="b d" onclick="delM(${i})">Hapus</button></td></tr>`).join('')+
+ `</table><p><button class="b p" onclick="S.mapel.push({id:'m'+Date.now(),n:'Mapel baru',g:'',c:'#e2e8f0'});save();render()">+ Tambah Mapel</button></p></div>`}
+function delM(i){if(!confirm('Hapus mapel ini? Jam yang memakainya akan dikosongkan.'))return;const id=S.mapel[i].id;S.kelas.forEach(k=>k.jd.forEach(r=>r.forEach((v,j)=>{if(v==id)r[j]=''})));S.mapel.splice(i,1);save();render()}
+const PR={pagi25:['Pagi','06:30',25],pagi35:['Pagi','06:30',35],siang25:['Siang','10:30',25],siang35:['Siang','10:30',35]};
+function preset(i,x){const[a,b,c]=PR[x];Object.assign(S.kelas[i],{shift:a,start:b,dur:c});save();render()}
+function vK(){
+ const F=(i,k,key,lab,t='text',ex='')=>`<label>${lab}<input type="${t}" ${ex} value="${h(k[key])}" onchange="u(this,'kelas.${i}.${key}',1)"></label>`;
+ return S.kelas.map((k,i)=>`<div class="card"><b>Kelas ${h(k.nama)}</b> <span class="chip" style="background:var(--p2)">${f(p(k.start))} • ${k.dur} menit/JP</span>
+ <div class="bar" style="margin:8px 0">Preset waktu: ${Object.keys(PR).map(x=>`<button class="b" onclick="preset(${i},'${x}')">${x.replace(/(\D+)(\d+)/,(_,a,b)=>a[0].toUpperCase()+a.slice(1)+' '+b+' mnt')}</button>`).join('')}</div>
+ <div class="g">${F(i,k,'nama','Nama kelas')}${F(i,k,'fase','Fase')}${F(i,k,'wali','Guru kelas')}${F(i,k,'shift','Shift')}${F(i,k,'start','Mulai','time')}${F(i,k,'dur','Menit per JP','number','min=10')}${F(i,k,'L','Jumlah JP/hari','number','min=1 max=12')}${F(i,k,'ba','Istirahat setelah JP ke- (0=tanpa)','number','min=0')}${F(i,k,'bd','Menit istirahat','number','min=0')}${F(i,k,'hari','Hari kerja (5/6)','number','min=5 max=6')}${F(i,k,'ttd','Nama penanda tangan guru')}${F(i,k,'nttd','NIP guru')}</div>
+ <p><button class="b" onclick="dup(${i})">Salin kelas</button> <button class="b d" onclick="delK(${i})">Hapus kelas</button></p></div>`).join('')+
+ `<p><button class="b p" onclick="S.kelas.push({id:'k'+Date.now(),nama:'Kelas baru',fase:'Fase A',wali:'',ttd:'',nttd:'',shift:'Pagi',start:'07:00',dur:35,L:6,ba:3,bd:15,hari:6,jd:Array.from({length:6},()=>Array(12).fill(''))});save();render()">+ Tambah Kelas</button></p>`}
+function dup(i){const k=JSON.parse(JSON.stringify(S.kelas[i]));k.id='k'+Date.now();k.nama+=' (salinan)';S.kelas.push(k);save();render()}
+function delK(i){if(confirm('Hapus kelas ini beserta jadwalnya?')){S.kelas.splice(i,1);K=0;save();render()}}
+function vD(){const c=S.cfg,F=(k,l,t='text')=>`<label>${l}<input type="${t}" value="${h(c[k])}" onchange="u(this,'cfg.${k}',1)"></label>`;
+ return`<div class="card"><b>Identitas Sekolah & Pengesahan</b><div class="g" style="margin-top:8px">${F('sekolah','Nama sekolah')}${F('tahun','Tahun pelajaran')}${F('kota','Kota penandatanganan')}${F('tgl','Tanggal','date')}${F('ks','Kepala Sekolah')}${F('nks','NIP Kepala Sekolah')}</div></div>
+ <div class="card"><b>Cetak & Cadangan</b><p><button class="b p" onclick="prt(S.kelas.map((_,i)=>i))">🖨 Cetak semua kelas</button> <button class="b" onclick="exp()">⬇ Unduh cadangan (JSON)</button> <label class="b">⬆ Pulihkan cadangan<input type="file" accept=".json" hidden onchange="imp(this)"></label> <button class="b d" onclick="if(confirm('Kembalikan ke data contoh? Semua perubahan hilang.')){S=seed();save();K=0;render()}">Reset ke data contoh</button></p>
+ <small>Data tersimpan otomatis di browser ini (localStorage). Unduh cadangan secara berkala.</small></div>`}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='jadwal-pelajaran.json';a.click()}
+function imp(el){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.kelas||!d.mapel)throw 0;S=d;save();K=0;render()}catch(e){alert('Berkas tidak valid')}};r.readAsText(el.files[0])}
+function prt(ids){const c=S.cfg,tg=c.tgl?new Date(c.tgl).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
+ $('pr').innerHTML=ids.map(i=>{const k=S.kelas[i];return`<div class="sh"><h3>JADWAL PELAJARAN KURIKULUM OPERASIONAL SATUAN PENDIDIKAN</h3><h2>${h(c.sekolah)}</h2><h3>TAHUN PELAJARAN ${h(c.tahun)}</h3>
+ <p><b>Kelas: ${h(k.nama)}</b> • ${h(k.fase)} • Shift ${h(k.shift)} • Guru Kelas: ${h(k.wali||'-')}</p><table><tr><th>Jam ke</th><th>Waktu</th>${HR.slice(0,k.hari).map(x=>`<th>${x}</th>`).join('')}</tr>`+
+ slots(k).map(s=>s.b?`<tr><td></td><td>${f(s.s)} - ${f(s.e)}</td><td colspan="${k.hari}"><b>ISTIRAHAT</b></td></tr>`:`<tr><td>${s.n}</td><td>${f(s.s)} - ${f(s.e)}</td>${HR.slice(0,k.hari).map((_,d)=>`<td>${h((M(k.jd[d][s.i])||{}).n||'')}</td>`).join('')}</tr>`).join('')+
+ `</table><div class="sg"><div>Mengetahui<br>Kepala Sekolah<br><br><br><br><u><b>${h(c.ks)}</b></u><br>NIP. ${h(c.nks)}</div><div>${h(c.kota)}, ${tg}<br>Guru Kelas ${h(k.nama)}<br><br><br><br><u><b>${h(k.ttd)}</b></u><br>NIP. ${h(k.nttd)}</div></div></div>`}).join('');window.print()}
+S.kelas.forEach(k=>k.jd.forEach(r=>{while(r.length<12)r.push('')}));render();setInterval(()=>{if(V=='hari'&&!document.activeElement.matches('select'))render()},30000);
+</script></body></html>
