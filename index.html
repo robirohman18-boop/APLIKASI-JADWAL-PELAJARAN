@@ -17,7 +17,7 @@ td select{width:100%;border:0;background:transparent;font-size:13px;text-align:c
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.g label{display:flex;flex-direction:column;font-size:12px;color:#475569;gap:2px}
 .now{background:#bbf7d0!important;font-weight:700}.chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px}
 .warn{background:#fee2e2;border:1px solid #fca5a5;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:13px}
-td textarea{width:100%;height:100%;min-height:120px;border:0;background:transparent;font:inherit;text-align:center;resize:vertical}.ket{vertical-align:middle;background:#f1f5f9;min-width:150px}#pr{display:none}.sh{page-break-after:always;font-family:"Times New Roman",serif;color:#000}.sh h2,.sh h3{text-align:center;margin:2px}
+td textarea{width:100%;height:100%;min-height:120px;border:0;background:transparent;font:inherit;text-align:center;resize:vertical}.tm{white-space:nowrap}.tm input{width:84px;padding:3px 2px;border:1px solid transparent;background:transparent;text-align:center;font-size:13px;letter-spacing:0}.tm input:hover,.tm input:focus{border-color:var(--l);background:#fff}.ket{vertical-align:middle;background:#f1f5f9;min-width:150px}#pr{display:none}.sh{page-break-after:always;font-family:"Times New Roman",serif;color:#000}.sh h2,.sh h3{text-align:center;margin:2px}
 .sh table th,.sh table td{border:1px solid #000;padding:5px}.sg{display:flex;justify-content:space-around;margin-top:24px;text-align:center}
 @media print{@page{size:A4 landscape;margin:12mm}body>*:not(#pr){display:none}#pr{display:block}.sh:last-child{page-break-after:auto}}
 </style></head><body>
@@ -42,10 +42,17 @@ let S,V='jadwal',K=0,HI=Math.min((new Date().getDay()+6)%7,5);
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.kelas)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const M=id=>S.mapel.find(m=>m.id==id);
-function slots(k){let t=p(k.start),o=[];for(let i=1;i<=k.L;i++){o.push({i:i-1,n:i,s:t,e:t+k.dur});t+=k.dur;if(i==k.ba){o.push({b:1,s:t,e:t+k.bd});t+=k.bd}}return o}
+function slots(k){let t=p(k.start),o=[];for(let i=1;i<=k.L;i++){const d=(k.dd&&k.dd[i-1])||k.dur;o.push({i:i-1,n:i,s:t,e:t+d});t+=d;if(i==k.ba){o.push({b:1,s:t,e:t+k.bd});t+=k.bd}}return o}
+const ft=m=>f(m).replace('.',':');
+const T=(ki,ix,s)=>`<td class="tm"><input type="time" value="${ft(s.s)}" onchange="tm(${ki},${ix},'s',this)"> - <input type="time" value="${ft(s.e)}" onchange="tm(${ki},${ix},'e',this)"></td>`;
+function setDur(k,s,d){d=Math.max(1,d);if(s.b)k.bd=d;else{k.dd=k.dd||Array(12).fill(null);k.dd[s.i]=d}}
+function tm(ki,pos,w,el){const k=S.kelas[ki],sl=slots(k);if(!el.value){render();return}const v=p(el.value);
+ if(w=='s'){if(pos==0)k.start=el.value;else{const q=sl[pos-1];if(v<=q.s){alert('Jam mulai harus setelah jam mulai baris sebelumnya');render();return}setDur(k,q,v-q.s)}}
+ else{if(v<=sl[pos].s){alert('Jam selesai harus setelah jam mulai');render();return}setDur(k,sl[pos],v-sl[pos].s)}
+ save();render()}
 function conflicts(){const E=[],C={};S.kelas.forEach(k=>slots(k).forEach(s=>{if(s.b)return;for(let d=0;d<k.hari;d++){const m=M(k.jd[d][s.i]);if(m&&m.g)E.push({k,d,i:s.i,g:m.g.trim().toLowerCase(),s:s.s,e:s.e,m})}}));
  const L=[];for(let a=0;a<E.length;a++)for(let b=a+1;b<E.length;b++){const x=E[a],y=E[b];if(x.k!=y.k&&x.d==y.d&&x.g==y.g&&x.s<y.e&&y.s<x.e){C[x.k.id+x.d+x.i]=C[y.k.id+y.d+y.i]=1;L.push(`${x.m.g} mengajar ${x.m.n} di kelas ${x.k.nama} dan ${y.m.n} di kelas ${y.k.nama} bersamaan, hari ${HR[x.d]}`)}}return{C,L}}
-function u(el,path,re){let v=el.type=='number'?+el.value:el.value,a=path.split('.'),o=S;a.slice(0,-1).forEach(x=>o=o[x]);o[a.at(-1)]=v;save();if(re)render()}
+function u(el,path,re){let v=el.type=='number'?+el.value:el.value,a=path.split('.'),o=S;a.slice(0,-1).forEach(x=>o=o[x]);o[a.at(-1)]=v;if(a[0]=='kelas'&&a.at(-1)=='dur')o.dd=null;save();if(re)render()}
 function render(){
  $('sub').textContent=`${S.cfg.sekolah} • Tahun Pelajaran ${S.cfg.tahun}`;
  $('nav').innerHTML=[['jadwal','Jadwal Kelas'],['hari','Jadwal Hari Ini'],['mapel','Mata Pelajaran & Guru'],['kelas','Kelas & Waktu'],['data','Data & Cetak']].map(([k,t])=>`<button class="${V==k?'on':''}" onclick="V='${k}';render()">${t}</button>`).join('');
@@ -54,15 +61,15 @@ function render(){
 const ksel=()=>`<select onchange="K=+this.value;render()">${S.kelas.map((k,i)=>`<option value="${i}" ${i==K?'selected':''}>Kelas ${h(k.nama)} (${k.shift})</option>`).join('')}</select>`;
 function vJ(){
  if(!S.kelas.length)return'<div class="card">Belum ada kelas. Tambahkan di menu Kelas & Waktu.</div>';
- K=Math.min(K,S.kelas.length-1);const k=S.kelas[K],sl=slots(k),{C,L}=conflicts(),cnt={};
+ K=Math.min(K,S.kelas.length-1);const k=S.kelas[K],sl=slots(k),{C,L}=conflicts(),cnt={},mn={};
  const kt=`<td class="ket" rowspan="${sl.length}"><textarea placeholder="Keterangan..." onchange="u(this,'kelas.${K}.ket')">${h(k.ket)}</textarea></td>`;
- let r=sl.map((s,ix)=>{if(s.b)return`<tr class="brk"><td></td><td>${f(s.s)} - ${f(s.e)}</td><td colspan="${k.hari}">ISTIRAHAT</td></tr>`;
-  return`<tr><td><b>${s.n}</b></td><td>${f(s.s)} - ${f(s.e)}</td>`+HR.slice(0,k.hari).map((_,d)=>{const v=k.jd[d][s.i],m=M(v);if(m)cnt[m.id]=(cnt[m.id]||0)+1;
+ let r=sl.map((s,ix)=>{if(s.b)return`<tr class="brk"><td></td>${T(K,ix,s)}<td colspan="${k.hari}">ISTIRAHAT</td></tr>`;
+  return`<tr><td><b>${s.n}</b></td>${T(K,ix,s)}`+HR.slice(0,k.hari).map((_,d)=>{const v=k.jd[d][s.i],m=M(v);if(m){cnt[m.id]=(cnt[m.id]||0)+1;mn[m.id]=(mn[m.id]||0)+s.e-s.s}
   return`<td style="background:${m?m.c:''}" class="${C[k.id+d+s.i]?'cf':''}"><select onchange="u(this,'kelas.${K}.jd.${d}.${s.i}',1)"><option value=""></option>${S.mapel.map(x=>`<option value="${x.id}" ${x.id==v?'selected':''}>${h(x.n)}</option>`).join('')}</select></td>`}).join('')+(ix==0?kt:'')+'</tr>'}).join('');
- const rk=S.mapel.filter(m=>cnt[m.id]).map(m=>`<span class="chip" style="background:${m.c}">${h(m.n)}: ${cnt[m.id]} JP (${cnt[m.id]*k.dur} mnt)</span>`).join(' ');
- return`<div class="bar">${ksel()}<button class="b p" onclick="prt([${K}])">🖨 Cetak kelas ini</button><span>Wali: <b>${h(k.wali||'-')}</b> • ${k.fase}</span></div>
+ const rk=S.mapel.filter(m=>cnt[m.id]).map(m=>`<span class="chip" style="background:${m.c}">${h(m.n)}: ${cnt[m.id]} JP (${mn[m.id]} mnt)</span>`).join(' ');
+ return`<div class="bar">${ksel()}<button class="b p" onclick="prt([${K}])">🖨 Cetak kelas ini</button><button class="b" onclick="S.kelas[K].dd=null;save();render()" title="Samakan lagi durasi semua JP">↺ Samakan durasi</button><span>Wali: <b>${h(k.wali||'-')}</b> • ${k.fase}</span></div>
  ${L.length?`<div class="warn"><b>⚠ Bentrok guru mapel:</b><br>${L.map(h).join('<br>')}</div>`:''}
- <div class="card w"><table><tr><th>Jam ke</th><th>Waktu</th>${HR.slice(0,k.hari).map(x=>`<th>${x}</th>`).join('')}<th>KET</th></tr>${r}</table></div>
+ <div class="card w"><small>💡 Klik jam pada kolom Waktu untuk mengubahnya: mengubah jam mulai pelajaran pertama menggeser semua jam berikutnya, mengubah jam selesai sebuah baris menggeser baris sesudahnya.</small><table><tr><th>Jam ke</th><th>Waktu</th>${HR.slice(0,k.hari).map(x=>`<th>${x}</th>`).join('')}<th>KET</th></tr>${r}</table></div>
  <div class="card"><b>Rekap jam pelajaran per minggu</b><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${rk||'-'}</div></div>`}
 function vH(){
  const now=new Date(),nm=now.getHours()*60+now.getMinutes(),td=(now.getDay()+6)%7,tdOK=now.getDay()!=0;
@@ -75,7 +82,7 @@ function vM(){return`<div class="card w"><table><tr><th>Mata Pelajaran</th><th>G
  `</table><p><button class="b p" onclick="S.mapel.push({id:'m'+Date.now(),n:'Mapel baru',g:'',c:'#e2e8f0'});save();render()">+ Tambah Mapel</button></p></div>`}
 function delM(i){if(!confirm('Hapus mapel ini? Jam yang memakainya akan dikosongkan.'))return;const id=S.mapel[i].id;S.kelas.forEach(k=>k.jd.forEach(r=>r.forEach((v,j)=>{if(v==id)r[j]=''})));S.mapel.splice(i,1);save();render()}
 const PR={pagi25:['Pagi','06:30',25],pagi35:['Pagi','06:30',35],siang25:['Siang','10:30',25],siang35:['Siang','10:30',35]};
-function preset(i,x){const[a,b,c]=PR[x];Object.assign(S.kelas[i],{shift:a,start:b,dur:c});save();render()}
+function preset(i,x){const[a,b,c]=PR[x];Object.assign(S.kelas[i],{shift:a,start:b,dur:c,dd:null});save();render()}
 function vK(){
  const F=(i,k,key,lab,t='text',ex='')=>`<label>${lab}<input type="${t}" ${ex} value="${h(k[key])}" onchange="u(this,'kelas.${i}.${key}',1)"></label>`;
  return S.kelas.map((k,i)=>`<div class="card"><b>Kelas ${h(k.nama)}</b> <span class="chip" style="background:var(--p2)">${f(p(k.start))} • ${k.dur} menit/JP</span>
