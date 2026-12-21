@@ -86,7 +86,7 @@ td input{width:100%;border:1px solid transparent;background:transparent;padding:
 .ks{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.ks label{flex-direction:row;align-items:center;gap:4px;font-size:13px;color:inherit}
 
 .sh,.sh2,.sh3{padding:12mm;box-sizing:border-box;width:297mm}
-.pt td{padding:0}.pst .pmd{overflow:hidden}</style></head><body>
+.pt td{padding:0}.pst .pmd{overflow:hidden}.pst .ptw{height:92mm}.psg{display:flex;justify-content:space-around;height:19.5mm;padding-top:1.5mm;font-size:8pt;line-height:1.25;text-align:center;color:#10285c}.psg b{display:block;margin-top:4.5mm;text-decoration:underline}</style></head><body>
 <div class="app"><aside class="side"><div class="brand"><img id="lg" alt="Logo"><h2>Jadwal Pelajaran</h2><b>SD</b></div><div class="menu" id="nav"></div><div class="books"><img id="bk" alt=""></div></aside>
 <div class="mw"><main id="app"></main><footer class="ft"><div class="a" id="ftA"></div><div class="m" id="ftM"></div><div class="cr">Created by <b>Robi Rohman, S.Pd</b></div></footer></div></div><div id="pr"></div>
 <script>
@@ -148,19 +148,21 @@ const fit=(rowMm,lines,cap,min,wMm,chars)=>{let f=rowMm/Math.max(1,lines)/(0.352
 function dayLines(k,d){if(d>=k.hari)return[];const o=[];slots(k).forEach(s=>{if(s.b)return;const m=M(k.jd[d][s.i]);if(!m)return;const l=o[o.length-1];if(l&&l.m.id==m.id)l.n++;else o.push({m,n:1})});return o}
 const chunk=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};
 const tpTxt=()=>'Tahun Pelajaran '+S.cfg.tahun;
-function pstWrap(ribbon,inner){const c=S.cfg,sn=c.sekolah||'',fs=Math.min(30,510/Math.max(8,sn.length)).toFixed(1),fr=Math.min(17,420/Math.max(10,ribbon.length)).toFixed(1),fa=Math.min(20,320/Math.max(8,(c.admin||'').length)).toFixed(1);
- return`<div class="pst"><div class="pbn"><img data-im="pbn" alt=""><div class="pcm"><span style="font-size:${fs}pt">${h(sn)}</span></div><div class="prb"><span style="font-size:${fr}pt">${h(ribbon)}</span></div></div><div class="pmd">${inner}</div><div class="pft"><img data-im="pft" alt=""><div class="pad"><small>Admin :</small><span style="font-size:${fa}pt">${h(c.admin)}</span></div></div></div>`}
+function pstWrap(ribbon,inner,sign){const c=S.cfg,sn=c.sekolah||'',fs=Math.min(30,510/Math.max(8,sn.length)).toFixed(1),fr=Math.min(17,420/Math.max(10,ribbon.length)).toFixed(1),fa=Math.min(20,320/Math.max(8,(c.admin||'').length)).toFixed(1);
+ return`<div class="pst"><div class="pbn"><img data-im="pbn" alt=""><div class="pcm"><span style="font-size:${fs}pt">${h(sn)}</span></div><div class="prb"><span style="font-size:${fr}pt">${h(ribbon)}</span></div></div><div class="pmd"><div class="ptw">${inner}</div>${sign||''}</div><div class="pft"><img data-im="pft" alt=""><div class="pad"><small>Admin :</small><span style="font-size:${fa}pt">${h(c.admin)}</span></div></div></div>`}
+function signP(k){const c=S.cfg,tg=c.tgl?new Date(c.tgl).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
+ return`<div class="psg"><div>Mengetahui<br>Kepala Sekolah<b>${h(c.ks)}</b>NIP. ${h(c.nks)}</div>${k?`<div>${h(c.kota)}, ${tg}<br>Guru Kelas ${h(k.nama)}<b>${h(k.ttd)}</b>NIP. ${h(k.nttd)}</div>`:''}</div>`}
 function shPoster(ks,pk){const P=PAL[S.cfg.pal]||PAL.ceria,nd=Math.max(...ks.map(k=>k.hari)),DL=ks.map(k=>HR.slice(0,nd).map((_,d)=>dayLines(k,d)));
  let ml=1,mc=6;DL.forEach(a=>a.forEach(l=>{ml=Math.max(ml,l.length);l.forEach(x=>mc=Math.max(mc,x.m.n.length))}));
- const rowH=(112-11-1.6-.8*nd)/nd,colW=(297-6-4-33)/ks.length,fs=fit(rowH*.88,ml,11,4.5,colW-3,mc);
+ const rowH=(92-11-1.6-.8*nd)/nd,colW=(297-6-4-33)/ks.length,fs=fit(rowH*.88,ml,11,4.5,colW-3,mc);
  const hd=`<tr><th style="background:${P.h};color:${P.tx};width:11%">Hari</th>${ks.map((k,i)=>`<th style="background:${P.c[i%6]};color:${P.tx};font-size:${fit(11,1,15,7,colW-2,('Kelas '+k.nama).length)}pt">Kelas ${h(k.nama)}</th>`).join('')}</tr>`;
  const rows=HR.slice(0,nd).map((n,d)=>`<tr style="height:${rowH.toFixed(1)}mm"><td class="hr">${n}</td>${ks.map((k,i)=>{const L=DL[i][d];return`<td class="c" style="background:${tint(P.c[i%6],.86)};font-size:${fs}pt">${L.length?L.map(x=>`<div>${h(x.m.n)}</div>`).join(''):'-'}</td>`}).join('')}</tr>`).join('');
- return pstWrap(tpTxt(),`<table class="pt">${hd}${rows}</table>`)}
-function shPosterK(k){const P=PAL[S.cfg.pal]||PAL.ceria,sl=slots(k),n=sl.length,hr=k.hari,rowH=(112-11-1.6-.8*n)/n,colW=(297-6-4-12-26-4)/hr;let mc=8;sl.forEach(s=>{if(!s.b)for(let d=0;d<hr;d++){const m=M(k.jd[d][s.i]);if(m)mc=Math.max(mc,m.n.length)}});
+ return pstWrap(tpTxt(),`<table class="pt">${hd}${rows}</table>`,signP(ks.length==1?ks[0]:null))}
+function shPosterK(k){const P=PAL[S.cfg.pal]||PAL.ceria,sl=slots(k),n=sl.length,hr=k.hari,rowH=(92-11-1.6-.8*n)/n,colW=(297-6-4-12-26-4)/hr;let mc=8;sl.forEach(s=>{if(!s.b)for(let d=0;d<hr;d++){const m=M(k.jd[d][s.i]);if(m)mc=Math.max(mc,m.n.length)}});
  const fs=fit(rowH*.88,1.15,11,5,colW-3,mc);
  const hd=`<tr><th style="background:${P.h};color:${P.tx};width:6%;font-size:10pt">Jam</th><th style="background:${P.h};color:${P.tx};width:12%;font-size:10pt">Waktu</th>${HR.slice(0,hr).map((x,d)=>`<th style="background:${P.c[d%6]};color:${P.tx};font-size:13pt">${x}</th>`).join('')}</tr>`;
  const rows=sl.map(s=>s.b?`<tr class="bk" style="height:${rowH.toFixed(1)}mm"><td class="hr" style="font-size:${fs}pt"></td><td class="hr" style="font-size:${fs}pt;font-weight:600">${f(s.s)}-${f(s.e)}</td><td colspan="${hr}" style="font-size:${fs}pt">ISTIRAHAT</td></tr>`:`<tr style="height:${rowH.toFixed(1)}mm"><td class="hr" style="font-size:${fs}pt">${s.n}</td><td class="hr" style="font-size:${fs}pt;font-weight:600">${f(s.s)}-${f(s.e)}</td>${HR.slice(0,hr).map((_,d)=>{const m=M(k.jd[d][s.i]);return`<td class="c" style="background:${tint(P.c[d%6],.86)};font-size:${fs}pt">${m?h(m.n):''}</td>`}).join('')}</tr>`).join('');
- return pstWrap(`Kelas ${k.nama} • ${tpTxt()}`,`<table class="pt">${hd}${rows}</table>`)}
+ return pstWrap(`Kelas ${k.nama} • ${tpTxt()}`,`<table class="pt">${hd}${rows}</table>`,signP(k))}
 function shWarna(i){const c=S.cfg,k=S.kelas[i],P=PAL[c.pal]||PAL.ceria,sl=slots(k),tg=c.tgl?new Date(c.tgl).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'',used={};
  const body=sl.map((s,ix)=>s.b?`<tr class="bk"><td></td><td>${f(s.s)} - ${f(s.e)}</td><td colspan="${k.hari}">ISTIRAHAT</td></tr>`:`<tr><td style="background:${P.h};color:${P.tx};font-weight:800">${s.n}</td><td style="background:#f1f5f9">${f(s.s)} - ${f(s.e)}</td>${HR.slice(0,k.hari).map((_,d)=>{const m=M(k.jd[d][s.i]);if(m)used[m.id]=m;return`<td style="background:${m?m.c:'#fff'}">${m?h(m.n):''}</td>`}).join('')}${ix==0?`<td rowspan="${sl.length}" style="background:#f8fafc;font-size:9pt;font-weight:500;vertical-align:middle;width:12%">${h(k.ket).replace(/\n/g,'<br>')}</td>`:''}</tr>`).join('');
  return`<div class="sh2" style="--a:${P.c[2]};--tx:${P.tx}"><div class="tt">JADWAL PELAJARAN</div><div class="sn">${h(c.sekolah)}</div><div class="ts">Kelas ${h(k.nama)} • ${h(k.fase)} • Shift ${h(k.shift)} • Tahun Pelajaran ${h(c.tahun)} • Guru Kelas: ${h(k.wali||'-')}</div>
